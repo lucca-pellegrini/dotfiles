@@ -70,6 +70,224 @@ alias tma='tmux a -t -f "$XDG_CONFIG_HOME"/tmux/tmux.conf'
 alias tmk='tmux kill-session -t'
 alias tmks='tmux kill-server'
 
+# Function to launch/attach tmux sessions following some defaults
+workon() (
+	emulate -L zsh
+	setopt localoptions extendedglob
+
+	local config_file="$HOME/.config/workon_dirnames.jsonc"
+	local -a dirs
+	local session
+
+	# Create config file if missing (preserve directory)
+	if [[ ! -f $config_file ]]; then
+		mkdir -p "${config_file:h}"
+		printf "// workon session name mapping\n{}\n" >| "$config_file"
+	fi
+
+	# Gather directories: arguments or current dir
+	if (( $# )); then
+		dirs=("$@")
+	else
+		dirs=("$PWD")
+	fi
+
+	local count=${#dirs[@]}
+
+	# helper: strip leading-line comments (//) so jq can parse JSONC
+	strip_jsonc() {
+		grep -vE '^\s*//' "$config_file" 2>/dev/null || printf "{}"
+	}
+
+	local idx
+	for (( idx=1; idx<=count; idx++ )); do
+		local dir="${dirs[idx]}"	 # zsh arrays are 1-based
+		local original_arg="$dir"
+
+		# First, try to resolve as session name from jsonc (before path conversion)
+		local resolved_dir
+		resolved_dir="$(strip_jsonc | command jq -r --arg n "$dir" \
+			'to_entries | .[] | select(.value == $n) | .key' 2>/dev/null | head -1)"
+
+		if [[ -n $resolved_dir ]]; then
+			dir="$resolved_dir"
+			print -P "%F{cyan}→%f Resolved session '%F{bold}$original_arg%f' to %F{blue}$dir%f"
+		else
+			# Not a session name, treat as path and convert to absolute
+			if [[ "$dir" = /* ]]; then
+				# Already absolute
+				:
+			elif [[ -d "$dir" ]]; then
+				# Relative path that exists - convert to absolute
+				dir="${dir:a}"
+			else
+				# Doesn't exist as directory or session - will fail later
+				:
+			fi
+		fi
+
+		if [[ -z $dir || ! -d $dir ]]; then
+			print -P "%F{red}✗%f Directory not found or unknown session: %F{yellow}${original_arg}%f"
+			continue
+		fi
+
+		# pushd BEFORE any tmux commands
+		pushd -- "$dir" >/dev/null || {
+			print -P "%F{red}✗%f Failed to pushd into: $dir"
+			continue
+		}
+
+		local base name rawname
+		base="${dir:t}"
+
+		# try to read saved name from JSONC
+		rawname="$(strip_jsonc | command jq -r --arg p "$dir" '.[$p] // empty' 2>/dev/null || true)"
+
+		if [[ -z $rawname ]]; then
+			# Fancy interactive prompt for missing name
+			print
+			print -P "%F{cyan}💡%f No saved session name for: %F{blue}$dir%f"
+			print -P "	 Directory: %B%F{magenta}$base%f%b"
+
+			# Try to use vared if ZLE is available, otherwise use read
+			if zle; then
+				if vared -p $'%F{green}➤%f Enter a name (Ctrl-D to skip): ' -c name 2>/dev/null; then
+					: # name set
+				else
+					name=""
+				fi
+			else
+				# ZLE not available, use read instead
+				print -nP "%F{green}➤%f Enter a name (or press Enter to use default): "
+				read -r name
+			fi
+
+			if [[ -n $name ]]; then
+				local tmpfile tmpout
+				tmpfile="$(mktemp)" || tmpfile="/tmp/workon.$$.$RANDOM.tmp"
+				tmpout="$(mktemp)" || tmpout="/tmp/workon.out.$$.$RANDOM.tmp"
+
+				if strip_jsonc | command jq --arg p "$dir" --arg n "$name" '. + {($p): $n}' > "$tmpfile"; then
+					grep -E '^\s*//' "$config_file" > "$tmpout" 2>/dev/null || true
+					cat "$tmpfile" >> "$tmpout"
+					command mv -f "$tmpout" "$config_file"
+					command rm -f "$tmpfile" || true
+					print -P "%F{yellow}✓%f Saved name '%F{bold}$name%f' for %F{blue}$dir%f"
+					rawname="$name"
+				else
+					command rm -f "$tmpfile" "$tmpout" 2>/dev/null || true
+					rawname=""
+					print -P "%F{red}!%f Failed to update JSON mapping; proceeding without saving."
+				fi
+			else
+				rawname=""
+			fi
+		fi
+
+		# decide session name: prefer saved name, else use dir basename
+		if [[ -n $rawname ]]; then
+			name="$rawname"
+		else
+			name="$base"
+		fi
+
+		# sanitize session name slightly: remove newlines/nulls and replace '/' with '⁄'
+		session="${name//$'\n'/ }"
+		session="${session//$'\r'/ }"
+		session="${session//$'\0'/ }"
+		session="${session//\//⁄}"
+
+		if command -v tmux >/dev/null 2>&1; then
+			# Check if session already exists
+			if tmux has-session -t "$session" 2>/dev/null; then
+				# If not the last dir, skip it and warn
+				if (( idx < count )); then
+					print -P "%F{yellow}⚠%f  Session '%F{bold}$session%f' already exists for %F{blue}$dir%f - skipping"
+					popd >/dev/null || true
+					continue
+				else
+					# For the last one, attach to existing session
+					print -P "%F{cyan}→%f Attaching to existing session '%F{bold}$session%f' for %F{blue}$dir%f"
+					# Don't create anything, just set up for attachment
+				fi
+			else
+				# Create new session
+				# Spawn tmux windows; ensure each starts in the current directory by cd'ing first.
+				tmux new-session -d -s "$session" "cd -- '$PWD' && exec sh -lc 'opencode'"
+
+				if [[ -f "$PWD/Session.vim" ]]; then
+					tmux new-window -t "$session" -n "nvim" "cd -- '$PWD' && exec sh -lc 'nvim -S Session.vim'"
+				else
+					tmux new-window -t "$session" -n "nvim" "cd -- '$PWD' && exec sh -lc 'nvim -c Obsession'"
+				fi
+
+				if [[ -d "$PWD/.git" ]]; then
+					tmux new-window -t "$session" -n "shell" "cd -- '$PWD' && exec sh -lc 'clear; onefetch --include-hidden; exec env SHLVL=0 \"$SHELL\"'"
+				else
+					tmux new-window -t "$session" -n "shell" "cd -- '$PWD' && exec sh -lc 'clear; fastfetch --config examples/10; exec env SHLVL=0 \"$SHELL\"'"
+				fi
+
+				# If not the last dir, detach/popd now and continue to next
+				if (( idx < count )); then
+					popd >/dev/null || true
+					print -P "%F{green}✓%f Spawned background session '%F{bold}$session%f' for %F{blue}$dir%f"
+				else
+					# For the last one, we'll attach after the loop and popd after attach
+					print -P "%F{green}→%f Ready to attach to session '%F{bold}$session%f' for %F{blue}$dir%f"
+				fi
+			fi
+		else
+			print -P "%F{red}✗%f tmux not found; skipping $dir"
+			if (( idx < count )); then
+				popd >/dev/null || true
+			fi
+		fi
+	done
+
+	# Attach to the last session (if created)
+	if [[ -n $session ]] && command -v tmux >/dev/null 2>&1; then
+		tmux attach-session -t "$session"
+		# popd the final directory after detach/exit so user's cwd is restored
+		popd >/dev/null || true
+	fi
+)
+
+# workon tab completion
+_workon_completion() {
+	local config_file="$HOME/.config/workon_dirnames.jsonc"
+	local -a sessions_with_desc dirs_with_desc
+
+	if [[ -f $config_file ]]; then
+		# Strip comments for jq
+		local jsonc_content
+		jsonc_content="$(grep -vE '^\s*//' "$config_file" 2>/dev/null || printf "{}")"
+
+		# Get directory paths and session names
+		local -a entries
+		entries=(${(f)"$(echo "$jsonc_content" | jq -r 'to_entries | .[] | "\(.key)|\(.value)"' 2>/dev/null)"})
+
+		# Build completion arrays with descriptions inline
+		local entry dir sname
+		for entry in $entries; do
+			dir="${entry%%|*}"
+			sname="${entry#*|}"
+
+			# Add sessions and directories with inline descriptions
+			sessions_with_desc+=("$sname:session (directory: $dir)")
+			dirs_with_desc+=("$dir:directory (session: $sname)")
+		done
+	fi
+
+	# Provide custom completions - sessions first, then directories
+	if (( ${#sessions_with_desc} )); then
+		_describe -t workon-sessions 'sessions' sessions_with_desc
+		_describe -t workon-dirs 'directories' dirs_with_desc
+	fi
+
+	# Also allow directory completion as fallback
+	_path_files -/
+}
+
 # youtube-dl
 function yt()
 {
