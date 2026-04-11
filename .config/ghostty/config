@@ -46,6 +46,8 @@ theme = Catppuccin Mocha
 font-family = BlexMono Nerd Font
 # font-family = Iosevka
 
+window-inherit-working-directory = false
+
 # Vim-mode keybindings for Ghostty.
 #
 # Note: We're missing a number of actions to produce a better vim experience.
