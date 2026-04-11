@@ -273,4 +273,4 @@ error-message {
     text-color:                  @foreground-colour;
 }
 
-@import "~/.cache/wal/colors-rofi-dark"
+@import "~/.config/rofi/colors/catppuccin.rasi"
