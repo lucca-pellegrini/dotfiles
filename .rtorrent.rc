@@ -26,16 +26,9 @@ execute.throw = sh, -c, (cat,\
 
 
 ## Listening port for incoming peer traffic (fixed; you can also randomize it)
+# network.listen.port.set = 25000
 network.port_range.set = 25000-25000
 network.port_random.set = no
-
-
-## Tracker-less torrent and UDP tracker support
-## (conservative settings for 'private' trackers, change for 'public')
-# dht.mode.set = disable
-# protocol.pex.set = no
-
-trackers.use_udp.set = no
 
 
 ## Peer settings
@@ -54,9 +47,9 @@ protocol.encryption.set = allow_incoming,try_outgoing,enable_retry
 ## Limits for file handle resources, this is optimized for
 ## an `ulimit` of 1024 (a common default). You MUST leave
 ## a ceiling of handles reserved for rTorrent's internal needs!
-network.http.max_open.set = 50
+# network.http.max_open.set = 50
 network.max_open_files.set = 600
-network.max_open_sockets.set = 300
+network.max_open_sockets.set = 512
 
 
 ## Memory resource usage (increase if you have a large number of items loaded,
@@ -75,11 +68,11 @@ execute.nothrow = sh, -c, (cat, "echo >",\
 
 
 ## Other operational settings (check & adapt)
-encoding.add = utf8
-system.umask.set = 0027
+# encoding.add = utf8
+system.umask.set = 0002
 system.cwd.set = (directory.default)
 network.http.dns_cache_timeout.set = 25
-schedule2 = monitor_diskspace, 15, 60, ((close_low_diskspace, 1000M))
+# schedule2 = monitor_diskspace, 15, 60, ((close_low_diskspace, 1000M))
 #pieces.hash.on_completion.set = no
 #view.sort_current = seeding, greater=d.ratio=
 #keys.layout.set = qwerty
@@ -99,9 +92,9 @@ method.insert = d.session_file, simple, "cat=(session.path), (d.hash), .torrent"
 
 ## Watch directories (add more as you like, but use unique schedule names)
 ## Add torrent
-schedule2 = watch_load, 11, 10, ((load.verbose, (cat, (cfg.watch), "load/*.torrent")))
+# schedule2 = watch_load, 11, 10, ((load.verbose, (cat, (cfg.watch), "load/*.torrent")))
 ## Add & download straight away
-schedule2 = watch_start, 10, 10, ((load.start_verbose, (cat, (cfg.watch), "start/*.torrent")))
+# schedule2 = watch_start, 10, 10, ((load.start_verbose, (cat, (cfg.watch), "start/*.torrent")))
 
 
 ## Run the rTorrent process as a daemon in the background
@@ -129,24 +122,38 @@ execute.nothrow = chmod,770,(cat,(cfg.basedir),"socket")
 # rTorrent-PS features
 method.insert = pyro.extended, value|const, 1
 
-# colorscheme
-ui.color.complete.set=41
-ui.color.stopped.set=33
+################################ Catppuccin Mocha (hybrid) ################################
 
-ui.color.footer.set="bright cyan on 20"
-ui.color.even.set="on 234"
-ui.color.odd.set="on 232"
+# Status colors (base16 → real Mocha colors)
+ui.color.complete.set   = "bright green"
+ui.color.stopped.set    = "blue"
+ui.color.incomplete.set = "yellow"
+ui.color.leeching.set   = "bold yellow"
+ui.color.seeding.set    = "bold bright green"
+ui.color.queued.set     = "magenta"
 
-ui.color.progress0.set=196
-ui.color.progress20.set=202
-ui.color.progress40.set=213
-ui.color.progress60.set=214
-ui.color.progress80.set=226
-ui.color.progress100.set=41
-ui.color.progress120.set="bold bright green"
+# Progress bar gradient
+ui.color.progress0.set   = "red"
+ui.color.progress20.set  = "bold red"
+ui.color.progress40.set  = "magenta"
+ui.color.progress60.set  = "yellow"
+ui.color.progress80.set  = "bright yellow"
+ui.color.progress100.set = "green"
+ui.color.progress120.set = "bold bright green"
 
-ui.color.footer.set      = "bright black on 222"
-ui.color.title.set       = "bold black on bright 222"
+# UI chrome with darker backgrounds
+ui.color.title.set  = "bold 189 on 62"
+ui.color.footer.set = "189 on 236"
+
+# Alternating rows
+ui.color.even.set = "on 235"
+ui.color.odd.set  = "on 234"
+
+# Optional extras
+ui.color.alarm.set  = "bold red"
+ui.color.info.set   = "white"
+ui.color.label.set  = "bright black"
+ui.color.focus.set  = "reverse"
 
 # Show traffic of the last hour
 network.history.depth.set = 112
@@ -162,29 +169,39 @@ branch=pyro.extended=,"schedule = bind_auto_scale,0,0, \
 
 ################################ Custom Options ###############################
 ## Throttling
-throttle.global_up.max_rate.set_kb = 1024
+# throttle.global_up.max_rate.set_kb = 1024
 
 ## Enable Distributed Hash Table and Peer Exchange
 dht.mode.set = auto
 dht.port.set = 6886
 protocol.pex.set = yes
 
+## Ensure UDP trackers don't get disabled
+trackers.use_udp.set = yes
+
 ## Set a default tracker and DHT node
 # Default tracker
-method.insert = d.add_tracker, simple|private, "d.tracker.insert=\"10\",\
-	\"udp://tracker.opentrackr.org:1337/announce\""
+# method.insert = d.add_tracker, simple|private, "d.tracker.insert=\"10\",\
+# 	\"udp://tracker.opentrackr.org:1337/announce\""
 
 # Default DHT node
-method.insert = d.add_node, simple|private,\
-	"dht.add_node=dht.libtorrent.org:25401"
+# method.insert = d.add_node, simple|private,\
+# 	"dht.add_node=dht.libtorrent.org:25401"
 
 # Add default tracker to new torrents
-method.set_key = event.download.inserted_new, tracker_insert, ((d.add_tracker))
+# method.set_key = event.download.inserted_new, tracker_insert, ((d.add_tracker))
 
 # Schedule addition of default dht node
-schedule2 = dht_add_node, 15, 0, ((d.add_node))
+# schedule2 = dht_add_node, 15, 0, ((d.add_node))
 
 ## Enable XML-RPC
-#scgi_port = localhost:5000
+# scgi_port = localhost:5000
+
+# Trigger cross-seed search on download completion
+method.set_key = event.download.finished, cross_seed, \
+    "execute = {cat=(cfg.basedir),rtorrent-cross-seed.sh}, $d.name=, $d.hash=, $d.data_path="
+
+# Preallocate files for better disk usage reporting from external tools
+system.file.allocate.set = 1
 
 # vim: ft=conf
