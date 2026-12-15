@@ -3,8 +3,6 @@
 #     ---
 
 # common
-alias sudo='sudo '
-
 alias grep='grep --color=auto'
 alias cp='cp -riv'
 alias mv='mv -iv'
@@ -291,7 +289,7 @@ _workon_completion() {
 # youtube-dl
 function yt()
 {
-	yt-dlp                                                 \
+	uvx yt-dlp                                             \
 		--add-metadata                                 \
 		--all-subs                                     \
 		--embed-subs                                   \
@@ -307,7 +305,7 @@ function yt()
 
 function yta()
 {
-	yt-dlp                                                 \
+	uvx yt-dlp                                             \
 		--add-metadata                                 \
 		--audio-quality 0                              \
 		--extract-audio                                \
@@ -354,7 +352,7 @@ alias fuck='pkill -9'
 alias installfont='sudo fc-cache -f -v'
 
 alias a=aria2c
-alias bat="bat --tabs 8 --theme=base16"
+alias bat="bat --tabs 8 --theme='Catppuccin Mocha'"
 alias j="jobs"
 alias q=qalc
 alias s=systemctl

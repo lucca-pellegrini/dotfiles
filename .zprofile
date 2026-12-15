@@ -11,7 +11,7 @@
 export GPG_DEFAULT_KEY='2CAEDEBD407FA54F816C139550D458344399D7D8'
 
 # Adds `~/.local/bin` to $PATH
-export PATH="$HOME/.local/share/android/cmdline-tools/latest/bin:$HOME/.local/share/cargo/bin/:$HOME/.local/share/gem/ruby/3.0.0/bin:$HOME/.config/fzf/fzf/bin/:$(du "$HOME/.local/bin/" | cut -f2 | tr '\n' ':' | sed 's/:*$//'):/usr/lib/ccache/bin:$PATH"
+export PATH="$HOME/.local/share/cargo/bin/:$HOME/.local/share/gem/ruby/3.0.0/bin:$HOME/.config/fzf/fzf/bin/:$(du "$HOME/.local/bin/" | cut -f2 | tr '\n' ':' | sed 's/:*$//'):/usr/lib/ccache/bin:$PATH"
 
 # Default programs:
 export EDITOR="nvim"
@@ -19,7 +19,7 @@ export TERMINAL="st"
 export READER="zathura"
 export FILE="vifm"
 #export BROWSER="surf"
-export BROWSER="librewolf"
+export BROWSER="zen"
 export DMENU_RUN="dmenu_run -w 245 -x 10 -y 30 -i"
 export DMENU="dmenu -w 245 -x 10 -y 30 -i"
 
@@ -49,18 +49,17 @@ export LESS_TERMCAP_mb="$(printf '\033[1;36m')"
 export LESS_TERMCAP_md="$(printf '\033[1;36m')"
 export LESS_TERMCAP_me="$(printf '\033[0m')"
 export LESS_TERMCAP_se="$(printf '\033[0m')"
-export LESS_TERMCAP_so="$(printf "\033[0;46;30m")"
+export LESS_TERMCAP_so="$(printf '\033[0;46;30m')"
 export LESS_TERMCAP_ue="$(printf '\033[0m')"
 export LESS_TERMCAP_us="$(printf '\033[0;92m')"
 
 # Fzf
 export FZF_DEFAULT_OPTS='
---color fg:7,hl:4,fg+:15,bg+:0,hl+:3
---color pointer:1,info:8,spinner:3,header:8,prompt:8,marker:8
+--color=fg:#CDD6F4,header:#F38BA8,info:#CBA6F7,pointer:#F5E0DC
+--color=marker:#B4BEFE,fg+:#CDD6F4,prompt:#CBA6F7,hl+:#F38BA8
 --info=inline
 --height 60%
 --reverse
---preview "( [ -d {} ] && ls -Fh --color=always {} ) || ( [ -f {} ] && bat -pp --color always {} )"
 '
 
 export FZF_DEFAULT_COMMAND="find . -mindepth 1 2>/dev/null"
@@ -80,13 +79,32 @@ export EZA_ICONS_AUTO=1
 export CALIBRE_USE_SYSTEM_THEME=1
 export GRADLE_USER_HOME="$XDG_DATA_HOME/gradle"
 export BAT_THEME=ansi
+export CELLPOSE_LOCAL_MODELS_PATH="$XDG_DATA_HOME/cellpose"
+export PYENV_ROOT="$XDG_DATA_HOME/pyenv"
+if [ -d "$PYENV_ROOT/bin" ]; then export PATH="$PYENV_ROOT/bin:$PATH"; fi
+export PATH="$PYENV_ROOT/shims:${PATH}"
+export ZVM_PATH="$XDG_DATA_HOME/zvm"
+export PATH="$ZVM_PATH/self:$ZVM_PATH/bin:$PATH"
+
+# Android dev stuff
+export ANDROID_HOME=~/.local/share/android
+export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/29.0.14206865"
+export BUILD_TOOLS="$ANDROID_HOME/build-tools/36.1.0"
+export CHROME_EXECUTABLE="$(which tmpchromium)"
+export FVM_HOME="$XDG_DATA_HOME/fvm"
+export FVM_CACHE_PATH="$HOME/.cache/fvm"
+export PATH="$FVM_CACHE_PATH/default/bin:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+
+# Amazon stuff
+export AWS_CONFIG_FILE="$XDG_CONFIG_HOME/aws/config"
+export AWS_CLI_HISTORY_FILE="$XDG_DATA_HOME/aws/history"
+# export AWS_CREDENTIALS_FILE="$XDG_DATA_HOME/aws/credentials"
+# export AWS_SHARED_CREDENTIALS_FILE="$XDG_DATA_HOME/aws/shared-credentials"
 
 # pnpm executables
 export PNPM_HOME="$XDG_DATA_HOME/pnpm"
-case ":$PATH:" in
-  *":$PNPM_HOME:"*) ;;
-  *) export PATH="$PNPM_HOME:$PATH" ;;
-esac
+PNPM_BIN="$PNPM_HOME/bin"
+export PATH="$PNPM_BIN:$PATH"
 
 # bun executables
 export BUN_INSTALL="$XDG_DATA_HOME/bun"
@@ -96,7 +114,6 @@ case ":$PATH:" in
 esac
 
 [ ! -f ~/.config/zsh/shortcutrc ] && shortcuts >/dev/null 2>&1
-[ -f /usr/share/nvm/init-nvm.sh ] && source /usr/share/nvm/init-nvm.sh
 
 # Start SSH Agent
 SSH_EVAL_FILE="${XDG_RUNTIME_DIR:-"$HOME/.cache"}/ssh_agent_eval"
@@ -131,3 +148,7 @@ setsid sh <<-'!'
 			--sign /dev/null
 	fi
 !
+# Added by uvpipx
+export PATH=$PATH:/home/luc/.local/bin
+
+export QSYS_ROOTDIR="/mnt/tank/crypt/paru/quartus-free/pkg/quartus-free-quartus/opt/intelFPGA/25.1/quartus/sopc_builder/bin"

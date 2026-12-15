@@ -51,7 +51,7 @@ bindkey -M vicmd '/' history-incremental-search-forward
 #
 setopt NO_NOMATCH        # disable globbing
 setopt complete_in_word
-# autoload -U compinit && compinit -u
+autoload -U compinit && compinit -u
 zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
 zstyle ':completion:*' menu select
 zstyle ':completion:*' special-dirs true
@@ -240,6 +240,10 @@ export GPG_TTY=$(tty)
 # Load asdf-vm completion
 if [ -f /opt/asdf-vm/asdf.sh ]; then
 	source /opt/asdf-vm/asdf.sh
+fi
+
+if command -v pyenv >/dev/null 2>&1; then
+	eval "$(pyenv init - zsh)"
 fi
 
 # Load vnm

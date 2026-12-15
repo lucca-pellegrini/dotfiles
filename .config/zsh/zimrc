@@ -16,17 +16,19 @@ zmodule duration-info
 # Exposes to prompts formatted path to the current working directory.
 zmodule prompt-pwd
 # Show info when there's no command in the command line.
-zmodule magic-enter
+# zmodule magic-enter
+# Integrate with mise-en-place
+zmodule joke/zim-mise
 
 # Themes. Please choose one.
 # zmodule Ansimorph/oblong
-# zmodule minimal
+zmodule minimal
 # zmodule s1ck94
 # zmodule sorin
 # zmodule steeef
 # zmodule https://gitlab.com/Spriithy/basher.git
 # zmodule gitster
-zmodule asciiship
+# zmodule asciiship
 
 #
 # Completion
@@ -36,4 +38,4 @@ zmodule asciiship
 zmodule zsh-users/zsh-completions --fpath src
 # Enables and configures smart and extensive tab completion.
 # completion must be sourced after all modules that add completion definitions.
-zmodule completion
+# zmodule completion
