@@ -17,6 +17,14 @@ servers = (
     use_tls = "no";
     tls_verify = "no";
     autoconnect = "yes";
+  },
+  {
+    address = "irc.peergarden.org";
+    chatnet = "peergarden";
+    port = "6697";
+    use_tls = "yes";
+    tls_verify = "yes";
+    autoconnect = "yes";
   }
 );
 
@@ -79,4 +87,6 @@ statusbar = {
   };
 };
 logs = { };
-chatnets = { ZNC = { type = "IRC"; }; };
+chatnets = {
+  ZNC = { type = "IRC"; };
+};
