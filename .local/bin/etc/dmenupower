@@ -9,10 +9,12 @@ ANS="$(cat <<-\! | $DMENU -i -p ' Power'
 	 Exit
 	 Suspend
 	 Hibernate
-	 Reboot
+	 Reboot to Current Kernel
 	 Reboot to Arch Netboot
 	 Reboot to Windows
 	 Reboot to Firmware
+	󰠠 Reboot to Main Kernel
+	󰀱 Reboot to LTS Kernel
 	 Shutdown
 !
 )"
@@ -22,7 +24,9 @@ case "$ANS" in
 	' Exit') hyprctl dispatch exit;;
 	' Suspend') hyprlock & systemctl suspend;;
 	' Hibernate') hyprlock & systemctl hibernate;;
-	' Reboot') reboot;;
+	' Reboot to Current Kernel') reboot;;
+	'󰠠 Reboot to Main Kernel') reboot_to arch-linux.efi;;
+	'󰀱 Reboot to LTS Kernel') reboot_to arch-linux-lts.efi;;
 	' Reboot to Arch Netboot') reboot_to arch_netboot;;
 	' Reboot to Windows') reboot_to auto-windows;;
 	' Reboot to Firmware') reboot_to auto-reboot-to-firmware-setup;;

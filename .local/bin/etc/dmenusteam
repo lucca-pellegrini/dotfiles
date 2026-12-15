@@ -8,14 +8,40 @@
 ### Settings
 
 # Shell options
-set -xe
+set -ex
 
 # dmenu-like command for game selection
-DMENU="${DMENU:-'dmenu -i'} -w 512 -l 32"
+DMENU="${DMENU:-'dmenu -i'}"
 
 # Egrep regex for titles to filter out
 EXCLUDE_REGEX='(Proton ([0-9]+\.[0-9]+|Experimental)|Steam Linux|Steamworks)'
 
+# Where to find steam game installation directories
+VDF="$HOME/.steam/steam/config/libraryfolders.vdf"
+
+
+### Defer helpers
+
+__defer_stack=""
+
+__run_defers() {
+	eval "$__defer_stack"
+}
+
+# Pushes command to the stack and arms EXIT trap on first use
+defer() {
+	if [ -z "$__defer_stack" ]; then
+		# Simply set the stack variable and register trap
+		__defer_stack="$*"
+		trap __run_defers EXIT
+	else
+		# Subsequently, prepend newest command so it runs first
+		__defer_stack="$(printf '%s\n%s' "$*" "$__defer_stack")"
+	fi
+}
+
+
+### Steam helpers
 
 steam_exit()    { steam -shutdown; }
 steam_running() { test -d /proc/"$(cat ~/.steampid)"; }
@@ -28,61 +54,104 @@ steam_run()
 	steam -silent "$@" steam://rungameid/"${title_id}"
 }
 
-is_steam_child()
+is_steam_reaper_running()
 {
-	proc="$1"
-	if pstree -Tp "$(cat ~/.steampid)" |
-		grep -Eq -- '-+'"${proc}"'\([0-9]+\)'
-	then
-		return 0
-	else
-		return 1
-	fi
+	pgrep -af 'reaper.*SteamLaunch' >/dev/null 2>&1 ||
+		pgrep -af '/reaper' >/dev/null 1>&1
 }
 
+### Main program
+
+# Prompt user to choose a game
 game_id="$(
-	for dir in \
-		/mnt/media/SteamLibrary/steamapps \
-		~/.steam/steam/steamapps
-	do
+	awk '
+		/^[[:space:]]*"path"[[:space:]]+"/ {
+			line = $0
+			sub(/^[[:space:]]*"path"[[:space:]]+"/, "", line)
+			sub(/"[[:space:]]*$/, "", line)
+			gsub(/\\\\/, "\\", line)
+			path = line
+			app_count = 0
+			in_apps = 0
+			brace_depth = 0
+		}
+		/^[[:space:]]*"apps"[[:space:]]*$/ {
+			in_apps = 1
+			brace_depth = 0
+			next
+		}
+		in_apps {
+			if ($0 ~ /\{/) {
+				brace_depth++
+				next
+			}
+			if ($0 ~ /\}/) {
+				brace_depth--
+				if (brace_depth <= 0) {
+					in_apps = 0
+					if (path != "" && app_count > 0) {
+						print path "/steamapps"
+					}
+				}
+				next
+			}
+			if (brace_depth == 1 && $0 ~ /^[[:space:]]*"[0-9]+"/) {
+				app_count++
+			}
+		}
+	' "$VDF" | while read -r dir; do
 		find "$dir" -maxdepth 1 -type f -name '*.acf' -exec awk \
-			-F '"' '/"appid|name/{ printf $4 "|" } \
+			-F '"' '/"appid|name/{ printf $4 "|" }
 			END { print "" }' {} \;
-	done |
+	done | tee /dev/stderr |
 		column -t -s '|' | sort -k 2 | uniq |
 		grep -vE "$EXCLUDE_REGEX" |
 		sed 's/[[:space:]]\+$//' |
 		$DMENU | awk '{print $1}'
 )"
 
-if steam_running; then
-	2>&1 echo "Steam is already running. Will not exit."
-	steam_run "$game_id"
-	exit $?
+if [ -z "$game_id" ]; then
+	>&2 echo "No game chosen"
+	exit 1
 fi
 
-2>&1 echo "Starting managed Steam process"
-steam_run "$game_id" &
+
+# If the perf-mode script is available, use it
+if [ "$XDG_CURRENT_DESKTOP" = Hyprland ] && command -v perf-mode >/dev/null; then
+	>&2 echo "Running in Hyprland. Enabling performance mode."
+
+	if perf-mode on; then
+		defer perf-mode off
+	fi
+fi
+
+# Simplest case if Steam is running. We just launch game and don't manage it.
+if steam_running; then
+	>&2 echo "Starting managed Steam process"
+	steam_run "$game_id" &
+	defer steam_exit
+else
+	>&2 echo "Steam is already running. Will not exit."
+	steam_run "$game_id" &
+fi
+
 
 # Wait for steam to start
 while ! steam_running; do
 	sleep 1
 done
-2>&1 echo "Steam has started"
+>&2 echo "Steam has started"
 
 # Wait for the reaper process to start
-while ! is_steam_child 'reaper'; do
+while ! is_steam_reaper_running; do
 	sleep 1
 done
-2>&1 echo "Reaper process has started. Waiting..."
+>&2 echo "Reaper process has started. Waiting..."
 sleep 180
 
 # Wait for the reaper process to end (game has exited)
-while is_steam_child 'reaper'; do
+while is_steam_reaper_running; do
 	sleep 1
 done
-2>&1 echo "Reaper process has exited. Shutting down..."
 
-# Shut down steam
-steam_exit &
-wait
+>&2 echo "Reaper process has exited. Shutting down..."
