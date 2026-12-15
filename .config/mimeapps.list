@@ -1,67 +1,7 @@
 [Default Applications]
-
-# xdg-open will use these settings to determine how to open filetypes.
-# These .desktop entries can also be seen and changed in ~/.local/share/applications/
-
-text/x-shellscript=text.desktop;
-x-scheme-handler/magnet=torrent.desktop;
-application/x-bittorrent=torrent.desktop;
-x-scheme-handler/mailto=mail.desktop;
-text/plain=text.desktop;
-application/postscript=pdf.desktop;
-application/pdf=pdf.desktop;
-image/png=img.desktop;
-image/jpeg=img.desktop;
-image/gif=img.desktop;
-application/rss+xml=rss.desktop
-
-video/3gp=vlc.desktop;mpv.desktop;
-video/3gpp=vlc.desktop;mpv.desktop;
-video/3gpp2=vlc.desktop;mpv.desktop;
-video/avi=vlc.desktop;mpv.desktop;
-video/divx=vlc.desktop;mpv.desktop;
-video/dv=vlc.desktop;mpv.desktop;
-video/fli=vlc.desktop;mpv.desktop;
-video/flv=vlc.desktop;mpv.desktop;
-video/mkv=mpv.desktop;
-video/mp2t=subtitlecomposer.desktop;vlc.desktop;mpv.desktop;
-video/mp4=mpv.desktop;mplayer.desktop;subtitlecomposer.desktop;vlc.desktop;
-video/mp4v-es=vlc.desktop;mpv.desktop;
-video/mpeg=audacity.desktop;mplayer.desktop;vlc.desktop;mpv.desktop;
-video/msvideo=mplayer.desktop;vlc.desktop;mpv.desktop;
-video/ogg=vlc.desktop;mpv.desktop;
-video/quicktime=mplayer.desktop;vlc.desktop;mpv.desktop;
-video/vnd.divx=vlc.desktop;mpv.desktop;
-video/vnd.mpegurl=vlc.desktop;mpv.desktop;
-video/vnd.rn-realvideo=mplayer.desktop;vlc.desktop;mpv.desktop;
-video/webm=vlc.desktop;mpv.desktop;
-video/x-avimplayerv.desktop;vlc.desktop;mpv.desktop;
-video/x-flc=vlc.desktop;mpv.desktop;
-video/x-fli=mplayer.desktop;vlc.desktop;mpv.desktop;
-video/x-flic=mpv.desktop;
-video/x-flv=mplayer.desktop;vlc.desktop;mpv.desktop;
-video/x-m4v=vlc.desktop;mpv.desktop;
-video/x-matroska=mplayer.desktop;subtitlecomposer.desktop;vlc.desktop;mpv.desktop;
-video/x-mpeg=mplayer.desktop;vlc.desktop;mpv.desktop;
-video/x-mpeg2=mplayer.desktop;vlc.desktop;mpv.desktop;
-video/x-mpeg3=mpv.desktop;
-video/x-ms-afs=mplayer.desktop;mpv.desktop;
-video/x-ms-asf=mplayer.desktop;vlc.desktop;mpv.desktop;
-video/x-ms-wmv=mplayer.desktop;vlc.desktop;mpv.desktop;
-video/x-ms-wmx=mplayer.desktop;vlc.desktop;mpv.desktop;
-video/x-ms-wvxvideo=mplayer.desktop;mpv.desktop;
-video/x-msvideo=mplayer.desktop;vlc.desktop;mpv.desktop;
-video/x-ogm=vlc.desktop;mpv.desktop;
-video/x-ogm+ogg=vlc.desktop;mpv.desktop;
-video/x-theora=mplayer.desktop;vlc.desktop;mpv.desktop;
-video/x-theora+ogg=vlc.desktop;mpv.desktop;
-
-x-scheme-handler/lbry=lbry.desktop
-inode/directory=file.desktop
-audio/flac=mpv.desktop;
-x-scheme-handler/msteams=teams.desktop
-x-scheme-handler/jetbrains=jetbrains-toolbox.desktop
-
+x-scheme-handler/io.element.desktop=element.desktop
+x-scheme-handler/element=element.desktop
+x-scheme-handler/discord=vesktop.desktop
 x-scheme-handler/http=zen-browser.desktop
 x-scheme-handler/https=zen-browser.desktop
 x-scheme-handler/chrome=zen-browser.desktop
@@ -72,6 +12,7 @@ application/x-extension-shtml=zen-browser.desktop
 application/xhtml+xml=zen-browser.desktop
 application/x-extension-xhtml=zen-browser.desktop
 application/x-extension-xht=zen-browser.desktop
+x-scheme-handler/deezer=deezer-tui-auth.desktop
 
 [Added Associations]
 x-scheme-handler/http=zen-browser.desktop;
@@ -84,3 +25,6 @@ application/x-extension-shtml=zen-browser.desktop;
 application/xhtml+xml=zen-browser.desktop;
 application/x-extension-xhtml=zen-browser.desktop;
 application/x-extension-xht=zen-browser.desktop;
+
+[Removed Associations]
+x-scheme-handler/deezer=deezer-tui-auth.desktop
