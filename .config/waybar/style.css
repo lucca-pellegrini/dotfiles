@@ -1,5 +1,6 @@
 @define-color foreground #cdd6f4;
 @define-color background #181824;
+@import "perf-mode.css";
 
 * {
   background-color: @background;
@@ -81,5 +82,10 @@ tooltip {
 
 #custom-screenrecording-indicator.active {
   color: #a55555;
+}
+
+#custom-perf-mode.active {
+  font-weight: bold;
+  margin: 0 8px;
 }
 
