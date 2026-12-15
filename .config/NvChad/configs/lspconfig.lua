@@ -11,7 +11,7 @@ local servers = {
   "cssls",
   "eslint",
   "html",
-  "laravel_ls",
+  "just",
   "lemminx",
   "phpactor",
   "postgres_lsp",
@@ -20,6 +20,7 @@ local servers = {
   "sqlls",
   "texlab",
   "ts_ls",
+  "zls",
 }
 
 for _, lsp in ipairs(servers) do
@@ -66,11 +67,11 @@ lspconfig.gopls.setup({
 })
 
 -- LTeX Language Server
-lspconfig.ltex.setup({
+lspconfig.ltex_plus.setup({
   capabilities = capabilities,
   on_attach = function()
     require("ltex_extra").setup({
-      load_langs = { "en-US", "en-GB" },
+      load_langs = { "en-US", "en-GB", "pt-BR" },
       init_check = true,
       path = "", -- project root or current working directory
       log_level = "none",
@@ -80,7 +81,13 @@ lspconfig.ltex.setup({
     ltex = {
       language = "auto",
     },
+    --[[ java = {
+      path = "/usr/lib/jvm/java-21-openjdk/bin/java",
+    }, ]]
   },
+  --[[ cmd_env = {
+    JAVA_HOME = "/usr/lib/jvm/java-21-openjdk",
+  }, ]]
 })
 
 -- Bash Language Server

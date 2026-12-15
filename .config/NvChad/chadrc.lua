@@ -5,8 +5,8 @@ local M = {}
 local highlights = require("custom.highlights")
 
 M.ui = {
-  theme = "pastelbeans",
-  theme_toggle = { "one_light", "pastelbeans" },
+  theme = "catppuccin",
+  theme_toggle = { "one_light", "catppuccin" },
 
   hl_override = highlights.override,
   hl_add = highlights.add,

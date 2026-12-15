@@ -3,7 +3,7 @@ local overrides = require("custom.configs.overrides")
 ---@type NvPluginSpec[]
 local plugins = {
 
-  -- Seamless navigation between tmux panes and vim splits
+  -- Seamless navigation between kitty panes, tmux panes and vim splits
   {
     "christoomey/vim-tmux-navigator",
     cmd = {
@@ -11,17 +11,30 @@ local plugins = {
       "TmuxNavigateDown",
       "TmuxNavigateUp",
       "TmuxNavigateRight",
-      "TmuxNavigatePrevious",
     },
-    keys = {
-      { "<c-h>",  "<cmd><C-U>TmuxNavigateLeft<cr>" },
-      { "<c-j>",  "<cmd><C-U>TmuxNavigateDown<cr>" },
-      { "<c-k>",  "<cmd><C-U>TmuxNavigateUp<cr>" },
-      { "<c-l>",  "<cmd><C-U>TmuxNavigateRight<cr>" },
-      { "<c-\\>", "<cmd><C-U>TmuxNavigatePrevious<cr>" },
+    init = function()
+      vim.g.tmux_navigator_no_mappings = 1
+    end,
+  },
+  {
+    "knubie/vim-kitty-navigator",
+    cmd = {
+      "KittyNavigateLeft",
+      "KittyNavigateDown",
+      "KittyNavigateUp",
+      "KittyNavigateRight",
     },
+    init = function()
+      vim.g.kitty_navigator_no_mappings = 1
+    end,
   },
 
+  -- Work well on transparent terminals
+  {
+    'tribela/transparent.nvim',
+    event = 'VimEnter',
+    config = true,
+  },
   -- Manage delimiter pairs easily
   {
     "kylechui/nvim-surround",
@@ -382,7 +395,7 @@ local plugins = {
   },
 
   -- Java debugger and integration
-  {
+  --[[ {
     "nvim-java/nvim-java",
     lazy = false,
     dependencies = {
@@ -487,7 +500,7 @@ local plugins = {
         },
       })
     end,
-  },
+  }, ]]
 
   -- Workspace management
   {
@@ -618,7 +631,7 @@ local plugins = {
     lazy = true,
     ft = { "latex", "tex" },
     config = function()
-      vim.g.vimtex_view_method = "zathura"
+      vim.g.vimtex_view_method = "sioyek"
       vim.g.vimtex_compiler_method = "tectonic"
       require("core.utils").load_mappings("vimtex")
     end,
@@ -626,7 +639,6 @@ local plugins = {
 
   --[[ {
     "vigoux/ltex-ls.nvim",
-    event = "LspAttach",
     ft = { "markdown", "tex" },
     config = function()
       require("ltex-ls").setup({
@@ -637,15 +649,15 @@ local plugins = {
     dependencies = {
       "neovim/nvim-lspconfig",
     },
-  },
+  }, ]]
   {
     "barreiroleo/ltex_extra.nvim",
-    event = "LspAttach",
+    commit = "67dc3465af8d8caa49a00aaff066289a94eb753e",
     ft = { "latex", "tex", "bib", "markdown", "gitcommit", "text" },
     dependencies = {
       "neovim/nvim-lspconfig",
     },
-  }, ]]
+  },
 
   -- Markdown preview support
   {
@@ -737,6 +749,20 @@ local plugins = {
     dependencies = {
       "nvim-treesitter/nvim-treesitter",
     },
+  },
+
+  -- Kitty Terminal scrollback buffer integration
+  {
+    'mikesmithgh/kitty-scrollback.nvim',
+    enabled = true,
+    lazy = true,
+    cmd = { 'KittyScrollbackGenerateKittens', 'KittyScrollbackCheckHealth', 'KittyScrollbackGenerateCommandLineEditing' },
+    event = { 'User KittyScrollbackLaunch' },
+    -- version = '*', -- latest stable version, may have breaking changes if major version changed
+    version = '^9.0.0', -- pin major version, include fixes and features that do not have breaking changes
+    config = function()
+      require('kitty-scrollback').setup()
+    end,
   },
 
   -- Override plugin definition options

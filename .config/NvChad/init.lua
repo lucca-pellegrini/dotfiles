@@ -23,6 +23,8 @@ opt.textwidth = 79             -- By default, lines must be less than 80 columns
 opt.path = opt.path + "**"     -- Search all subdirectories recursively with :find
 opt.mousemoveevent = true      -- Enable mouse move events
 opt.formatoptions = "tcqjb"    -- Enable line wrapping only when inserting before 'textwidth'
+opt.exrc = true
+opt.secure = true
 
 -- Visual enhancements
 opt.pumblend = 10 -- Pseudo-transparency for the popup menu
@@ -38,12 +40,16 @@ opt.titlelen = 50 -- Maximum length of window title
 opt.guicursor =
 "n-v-c:block,i-ci-ve:ver25,r-cr:hor20,o:hor50,a:blinkwait700-blinkoff400-blinkon250-Cursor/lCursor,sm:block-blinkwait175-blinkoff150-blinkon175"
 g.man_hardwrap = 0 -- Enable dynamic width for :Man pages (may break tables)
+vim.env.SHLVL = 0 -- Reset `SHLVL` counter for built-in terminals
 
 -- Enable code folding with Treesitter
 opt.foldmethod = "expr"
 opt.foldexpr = "nvim_treesitter#foldexpr()"
 opt.foldenable = false
 opt.fillchars = opt.fillchars + "fold:┄" + "foldopen:┌" + "foldclose:┼"
+
+-- Fix this absolutely batshit retarded default
+g.zig_fmt_autosave = false
 
 -- Load custom options for Neovide
 if g.neovide then

@@ -1,16 +1,24 @@
 ---@type MappingsTable
 local M = {}
 
+-- Pick the backend at keypress time: tmux wins if we're inside it
+local function navigate(dir)
+  return function()
+    local in_tmux = (vim.env.TMUX or "") ~= ""
+    vim.cmd((in_tmux and "TmuxNavigate" or "KittyNavigate") .. dir)
+  end
+end
+
 M.general = {
   n = {
     ["<leader>mk"] = { ":make<CR>", "Run GNU Make" },
     ["<leader>mt"] = { ":!ctags -R .<CR>", "Make ctags" },
 
-    -- Fix NvChad overriding vim-tmux-navigator bindings
-    ["<C-h>"] = { "<cmd> TmuxNavigateLeft<CR>", "Window left" },
-    ["<C-j>"] = { "<cmd> TmuxNavigateDown<CR>", "Window down" },
-    ["<C-k>"] = { "<cmd> TmuxNavigateUp<CR>", "Window up" },
-    ["<C-l>"] = { "<cmd> TmuxNavigateRight<CR>", "Window right" },
+    -- Enable pane navigation across tmux and kitty
+    ["<C-h>"] = { navigate("Left"),  "Window left" },
+    ["<C-j>"] = { navigate("Down"),  "Window down" },
+    ["<C-k>"] = { navigate("Up"),    "Window up" },
+    ["<C-l>"] = { navigate("Right"), "Window right" },
 
     -- Fix NvChad overriding jumplist navigation
     ["<C-i>"] = { "<C-i>", "Jumplist forward" },
